@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>The A S Shah New High School | Legacy of Excellence Since 1926</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Tailwind Config -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: '#0A1F44',
+            gold: '#D4AF37',
+            'gold-light': '#FBF5DF',
+            'soft-white': '#FCFAF8',
+          },
+          fontFamily: {
+            serif: ['Playfair Display', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          animation: {
+            'float-slow': 'float 8s ease-in-out infinite',
+            'float-medium': 'float 6s ease-in-out infinite',
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-25px)' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+  
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&family=Playfair+Display:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  
+  <!-- React and ReactDOM -->
+  <script src="https://cdn.jsdelivr.net/npm/react@18.2.0/umd/react.development.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/react-dom@18.2.0/umd/react-dom.development.js"></script>
+  
+  <!-- Framer Motion from ESM -->
+  <script type="importmap">
+    {
+      "imports": {
+        "framer-motion": "https://esm.sh/framer-motion@10.16.4",
+        "react": "https://esm.sh/react@18.2.0",
+        "react-dom": "https://esm.sh/react-dom@18.2.0/client"
+      }
+    }
+  </script>
+  
+  <style>
+    /* custom smooth scroll and utilities */
+    html { scroll-behavior: smooth; }
+    .parallax-hero {
+      background-attachment: fixed;
+      background-position: center 30%;
+      background-repeat: no-repeat;
+      background-size: cover;
+    }
+    .glass-premium {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(212, 175, 55, 0.25);
+    }
+    .hover-glow-card {
+      transition: all 0.35s cubic-bezier(0.2, 0, 0, 1);
+    }
+    .hover-glow-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 30px 40px -20px rgba(10, 31, 68, 0.25), 0 0 0 1px rgba(212, 175, 55, 0.4);
+    }
+    .image-zoom {
+      transition: transform 0.6s ease;
+    }
+    .image-zoom:hover {
+      transform: scale(1.06);
+    }
+    .stat-number {
+      font-feature-settings: "tnum";
+      font-variant-numeric: tabular-nums;
+    }
+    ::-webkit-scrollbar { width: 7px; }
+    ::-webkit-scrollbar-track { background: #f0ede8; }
+    ::-webkit-scrollbar-thumb { background: #D4AF37; border-radius: 12px; }
+    
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-25px); }
+    }
+    .animate-fade-up {
+      animation: fadeInUp 0.9s ease-out forwards;
+    }
+    .animate-float-slow {
+      animation: float 8s ease-in-out infinite;
+    }
+    .animate-float-medium {
+      animation: float 6s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="module">
+  import React from 'https://esm.sh/react@18.2.0';
+  import { createRoot } from 'https://esm.sh/react-dom@18.2.0/client';
+  import { motion, useAnimation, useInView, AnimatePresence } from 'https://esm.sh/framer-motion@10.16.4';
+  
+  // Make available globally for hooks
+  window.React = React;
+  window.FramerMotion = { motion, useAnimation, useInView, AnimatePresence };
+
+  const { useState, useEffect, useRef } = React;
+
+  // Animated Counter Component
+  const AnimatedCounter = ({ end, duration = 2, suffix = "" }) => {
+    const [count, setCount] = useState(0);
+    const ref = useRef(null);
+    const [isInView, setIsInView] = useState(false);
+    
+    useEffect(() => {
+      const observer = new IntersectionObserver(
+        ([entry]) => {
+          if (entry.isIntersecting) {
+            setIsInView(true);
+            observer.disconnect();
+          }
+        },
+        { threshold: 0.3 }
+      );
+      if (ref.current) observer.observe(ref.current);
+      return () => observer.disconnect();
+    }, []);
+    
+    useEffect(() => {
+      if (!isInView) return;
+      let startTime;
+      const animateCount = (timestamp) => {
+        if (!startTime) startTime = timestamp;
+        const progress = Math.min(1, (timestamp - startTime) / (duration * 1000));
+        const current = Math.floor(progress * end);
+        setCount(current);
+        if (progress < 1) requestAnimationFrame(animateCount);
+        else setCount(end);
+      };
+      requestAnimationFrame(animateCount);
+    }, [isInView, end, duration]);
+    
+    return React.createElement('span', { ref: ref, className: "stat-number font-bold" }, count + suffix);
+  };
+
+  // Scroll reveal wrapper
+  const ScrollReveal = ({ children, className = "", delay = 0 }) => {
+    const [isVisible, setIsVisible] = useState(false);
+    const ref = useRef(null);
+    
+    useEffect(() => {
+      const observer = new IntersectionObserver(
+        ([entry]) => {
+          if (entry.isIntersecting) {
+            setIsVisible(true);
+            observer.disconnect();
+          }
+        },
+        { threshold: 0.2, once: true }
+      );
+      if (ref.current) observer.observe(ref.current);
+      return () => observer.disconnect();
+    }, []);
+    
+    const style = {
+      opacity: isVisible ? 1 : 0,
+      transform: isVisible ? 'translateY(0)' : 'translateY(55px)',
+      transition: `opacity 0.7s ease-out ${delay}s, transform 0.7s ease-out ${delay}s`
+    };
+    
+    return React.createElement('div', { ref: ref, className: className, style: style }, children);
+  };
+
+  // Testimonial Slider
+  const TestimonialSlider = () => {
+    const testimonials = [
+      { name: "Mrs. Priya Mehta", role: "Parent", text: "My daughter has flourished here — values, academics, and world-class facilities. The legacy truly shines.", icon: "fa-solid fa-star-of-life" },
+      { name: "Krishna S. (Alumnus)", role: "Former Head Boy", text: "The labs and library gave me a competitive edge. Proud to be an AS Shah student!", icon: "fa-solid fa-graduation-cap" },
+      { name: "Dr. Anil Sharma", role: "Parent & Educator", text: "Holistic development is not just a phrase here. Medical check-ups, sports, and innovation are top-tier.", icon: "fa-solid fa-chalkboard-user" },
+    ];
+    const [current, setCurrent] = useState(0);
+    
+    useEffect(() => {
+      const interval = setInterval(() => setCurrent((prev) => (prev + 1) % testimonials.length), 5500);
+      return () => clearInterval(interval);
+    }, []);
+    
+    return React.createElement('div', { className: "relative bg-white/70 backdrop-blur-sm rounded-3xl p-8 shadow-2xl border border-gold/40" },
+      React.createElement('div', { className: "text-center" },
+        React.createElement('i', { className: testimonials[current].icon + " text-4xl text-gold mb-4" }),
+        React.createElement('p', { className: "text-gray-700 text-lg md:text-xl italic leading-relaxed" }, "\u201C" + testimonials[current].text + "\u201D"),
+        React.createElement('h4', { className: "font-bold text-navy text-2xl mt-6" }, testimonials[current].name),
+        React.createElement('p', { className: "text-gold font-semibold" }, testimonials[current].role)
+      ),
+      React.createElement('div', { className: "flex justify-center mt-8 gap-2" },
+        testimonials.map((_, idx) => 
+          React.createElement('button', {
+            key: idx,
+            onClick: () => setCurrent(idx),
+            className: `transition-all rounded-full ${idx === current ? 'bg-gold w-8 h-2' : 'bg-gray-300 w-2 h-2'}`
+          })
+        )
+      )
+    );
+  };
+
+  // Floating Shapes
+  const FloatingShapes = () => {
+    return React.createElement('div', { className: "absolute inset-0 overflow-hidden pointer-events-none z-0" },
+      React.createElement('div', { className: "absolute top-[12%] left-[3%] w-64 h-64 bg-gold/5 rounded-full blur-3xl animate-float-slow" }),
+      React.createElement('div', { className: "absolute bottom-[15%] right-[2%] w-80 h-80 bg-navy/5 rounded-full blur-3xl animate-float-medium" }),
+      React.createElement('div', { className: "absolute top-[40%] right-[10%] w-40 h-40 bg-gold/20 rounded-full blur-2xl animate-pulse" }),
+      React.createElement('div', { className: "absolute bottom-[30%] left-[15%] w-56 h-56 bg-indigo-100/20 rounded-full blur-2xl animate-bounce" })
+    );
+  };
+
+  // Main App Component
+  const App = () => {
+    const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+    
+    const statsData = [
+      { label: "Years of Excellence", value: 100, suffix: "+" },
+      { label: "Modern Learning Spaces", value: 28, suffix: "+" },
+      { label: "Trusted by Families", value: 5200, suffix: "+" },
+    ];
+    
+    const facilitiesList = [
+      { name: "Science Laboratories", icon: "fas fa-flask", desc: "Physics, Chemistry, Biology" },
+      { name: "Separate Science Lab", icon: "fas fa-microscope", desc: "Std. I to X specialized" },
+      { name: "State-of-the-art Library", icon: "fas fa-book-open", desc: "10k+ volumes & digital" },
+      { name: "2 Computer Labs", icon: "fas fa-laptop-code", desc: "Fully furnished, AI-ready" },
+      { name: "LCD Projector Room", icon: "fas fa-chalkboard", desc: "Smart interactive learning" },
+      { name: "Nutritious Canteen", icon: "fas fa-utensils", desc: "Fresh & hygienic meals" },
+      { name: "Huge Playground", icon: "fas fa-futbol", desc: "Cricket, football, athletics" },
+      { name: "Assembly Hall", icon: "fas fa-users", desc: "Cultural & academic events" },
+      { name: "Medical Check-up", icon: "fas fa-stethoscope", desc: "Annual health screening" },
+      { name: "Children's Park", icon: "fas fa-tree", desc: "Safe recreational zone" },
+      { name: "Toy Room", icon: "fas fa-baby-carriage", desc: "Pre-primary creative play" },
+    ];
+    
+    const whyUs = [
+      { title: "Academic Excellence", icon: "fas fa-award", desc: "Consistent top board results" },
+      { title: "Modern Infrastructure", icon: "fas fa-building", desc: "Smart classrooms & labs" },
+      { title: "Holistic Development", icon: "fas fa-brain", desc: "Life skills & values" },
+      { title: "Safe Environment", icon: "fas fa-shield-alt", desc: "CCTV, trained staff" },
+      { title: "Sports & Activities", icon: "fas fa-running", desc: "National-level coaches" },
+      { title: "Student Wellbeing", icon: "fas fa-hand-sparkles", desc: "Counseling & wellness" },
+    ];
+    
+    const galleryItems = [
+      "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=700&h=500&fit=crop",
+      "https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=700&h=500&fit=crop",
+      "https://images.unsplash.com/photo-1594882645126-14020914d58d?w=700&h=500&fit=crop",
+      "https://images.unsplash.com/photo-1521587760476-6c12a4b040da?w=700&h=500&fit=crop",
+      "https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=700&h=500&fit=crop",
+      "https://images.unsplash.com/photo-1509062522246-3755977927d7?w=700&h=500&fit=crop",
+    ];
+
+    return React.createElement('div', { className: "bg-soft-white font-sans overflow-x-hidden relative" },
+      React.createElement(FloatingShapes, null),
+      
+      // NAVBAR
+      React.createElement('nav', { className: "fixed top-0 w-full z-50 glass-premium shadow-lg backdrop-blur-md" },
+        React.createElement('div', { className: "container mx-auto px-6 py-4 flex justify-between items-center" },
+          React.createElement('div', { className: "flex items-center gap-3" },
+            React.createElement('i', { className: "fas fa-landmark text-gold text-3xl" }),
+            React.createElement('div', { className: "leading-tight" },
+              React.createElement('h1', { className: "font-serif font-bold text-navy text-2xl tracking-tight" }, "The A S Shah"),
+              React.createElement('p', { className: "text-[11px] text-gold font-semibold -mt-1 tracking-wider" }, "NEW HIGH SCHOOL \u00B7 EST. 1926")
+            )
+          ),
+          React.createElement('div', { className: "hidden md:flex space-x-8 font-medium text-navy" },
+            React.createElement('a', { href: "#home", className: "hover:text-gold transition-colors duration-300" }, "Home"),
+            React.createElement('a', { href: "#about", className: "hover:text-gold transition-colors" }, "About"),
+            React.createElement('a', { href: "#facilities", className: "hover:text-gold transition-colors" }, "Facilities"),
+            React.createElement('a', { href: "#gallery", className: "hover:text-gold transition-colors" }, "Gallery"),
+            React.createElement('a', { href: "#contact", className: "hover:text-gold transition-colors" }, "Contact")
+          ),
+          React.createElement('button', { className: "hidden md:block bg-gradient-to-r from-gold to-amber-600 text-navy font-bold px-7 py-2.5 rounded-full shadow-lg hover:shadow-xl transition-all transform hover:scale-105" },
+            React.createElement('i', { className: "fas fa-pen-fancy mr-2" }), "Admissions 2026"
+          ),
+          React.createElement('button', { onClick: () => setMobileMenuOpen(!mobileMenuOpen), className: "md:hidden text-navy text-2xl" },
+            React.createElement('i', { className: "fas fa-bars" })
+          )
+        ),
+        mobileMenuOpen && React.createElement('div', { className: "md:hidden bg-white/95 backdrop-blur-lg px-6 pb-5 flex flex-col space-y-4 text-navy font-semibold" },
+          React.createElement('a', { href: "#home", onClick: () => setMobileMenuOpen(false) }, "Home"),
+          React.createElement('a', { href: "#about", onClick: () => setMobileMenuOpen(false) }, "About"),
+          React.createElement('a', { href: "#facilities", onClick: () => setMobileMenuOpen(false) }, "Facilities"),
+          React.createElement('a', { href: "#gallery", onClick: () => setMobileMenuOpen(false) }, "Gallery"),
+          React.createElement('a', { href: "#contact", onClick: () => setMobileMenuOpen(false) }, "Contact"),
+          React.createElement('button', { className: "bg-gold rounded-full py-2 text-navy" }, "Admissions Open")
+        )
+      ),
+
+      // HERO SECTION
+      React.createElement('section', { id: "home", className: "relative min-h-screen flex items-center justify-center overflow-hidden pt-20" },
+        React.createElement('div', { className: "absolute inset-0 parallax-hero", style: { backgroundImage: "url('https://images.unsplash.com/photo-1541339907198-e08756dedf3f?q=80&w=2070&auto=format')", backgroundAttachment: 'fixed', backgroundSize: 'cover', filter: 'brightness(0.55)' } }),
+        React.createElement('div', { className: "absolute inset-0 bg-gradient-to-b from-navy/60 via-navy/40 to-navy/70" }),
+        React.createElement('div', { className: "container relative z-10 mx-auto px-6 text-center text-white" },
+          React.createElement('div', { className: "animate-fade-up" },
+            React.createElement('span', { className: "inline-block px-5 py-1.5 bg-gold/30 backdrop-blur-sm rounded-full text-gold-light text-sm font-semibold tracking-wide mb-5 border border-gold/50" }, "\uD83C\uDFC6 100 Years of Heritage & Innovation"),
+            React.createElement('h1', { className: "font-serif text-6xl md:text-8xl font-extrabold leading-[1.1] drop-shadow-2xl" }, "Shaping ", React.createElement('span', { className: "text-gold" }, "Bright"), " Futures"),
+            React.createElement('p', { className: "text-xl md:text-2xl mt-6 max-w-3xl mx-auto text-gray-100 font-light" }, "A Century of Academic Excellence, Innovation, and Character Building."),
+            React.createElement('div', { className: "flex flex-wrap justify-center gap-5 mt-12" },
+              React.createElement('button', { className: "bg-gold text-navy font-bold px-9 py-3.5 rounded-full shadow-2xl transition-all transform hover:scale-105 hover:shadow-xl" },
+                React.createElement('i', { className: "fas fa-graduation-cap mr-2" }), "Explore School"
+              ),
+              React.createElement('button', { className: "bg-white/20 backdrop-blur-md border border-white text-white font-semibold px-9 py-3.5 rounded-full hover:bg-gold hover:text-navy transition-all transform hover:scale-105" },
+                React.createElement('i', { className: "fas fa-calendar-alt mr-2" }), "Admissions Open"
+              ),
+              React.createElement('button', { className: "bg-navy/80 text-white font-semibold px-9 py-3.5 rounded-full hover:bg-gold hover:text-navy transition-all transform hover:scale-105" },
+                React.createElement('i', { className: "fas fa-headset mr-2" }), "Contact Us"
+              )
+            ),
+            React.createElement('div', { className: "grid grid-cols-1 md:grid-cols-3 gap-8 mt-20 max-w-4xl mx-auto" },
+              statsData.map((stat, idx) =>
+                React.createElement('div', { key: idx, className: "glass-premium rounded-2xl p-6 backdrop-blur-md text-center shadow-xl border border-gold/20" },
+                  React.createElement('div', { className: "text-5xl md:text-6xl font-extrabold text-gold" }, React.createElement(AnimatedCounter, { end: stat.value, suffix: stat.suffix })),
+                  React.createElement('p', { className: "text-white font-semibold mt-3 text-lg tracking-wide" }, stat.label)
+                )
+              )
+            )
+          )
+        ),
+        React.createElement('div', { className: "absolute bottom-6 left-1/2 transform -translate-x-1/2 text-white text-2xl animate-bounce" },
+          React.createElement('i', { className: "fas fa-chevron-down" })
+        )
+      ),
+
+      // ABOUT SECTION
+      React.createElement(ScrollReveal, { id: "about", className: "container mx-auto px-6 py-28" },
+        React.createElement('div', { className: "flex flex-col lg:flex-row items-center gap-16" },
+          React.createElement('div', { className: "flex-1" },
+            React.createElement('span', { className: "text-gold font-bold tracking-widest text-sm uppercase border-l-4 border-gold pl-4" }, "Legacy Since 1926"),
+            React.createElement('h2', { className: "font-serif text-4xl md:text-5xl text-navy mt-4 leading-tight" }, "Nurturing Minds, ", React.createElement('br', null), "Building ", React.createElement('span', { className: "text-gold" }, "Character")),
+            React.createElement('p', { className: "text-gray-600 mt-6 text-lg leading-relaxed" }, "The A S Shah New High School has been nurturing young minds for over 100 years with excellence in academics, values, innovation, and holistic development. Our time-honored traditions merge with future-ready pedagogy to create leaders of tomorrow."),
+            React.createElement('button', { className: "mt-8 text-gold font-bold flex items-center gap-2 text-lg hover:translate-x-2 transition-transform" }, "Discover Our Journey ", React.createElement('i', { className: "fas fa-arrow-right" }))
+          ),
+          React.createElement('div', { className: "flex-1 relative group" },
+            React.createElement('div', { className: "absolute -top-5 -left-5 w-40 h-40 bg-gold/20 rounded-full blur-2xl group-hover:blur-3xl transition" }),
+            React.createElement('img', { src: "https://images.unsplash.com/photo-1509062522246-3755977927d7?w=700&h=500&fit=crop", className: "rounded-3xl shadow-2xl image-zoom object-cover w-full h-96", alt: "Heritage campus" })
+          )
+        )
+      ),
+
+      // FACILITIES SECTION
+      React.createElement('section', { id: "facilities", className: "bg-gradient-to-br from-white via-gray-50 to-white py-28" },
+        React.createElement('div', { className: "container mx-auto px-6" },
+          React.createElement('div', { className: "text-center mb-16" },
+            React.createElement('h2', { className: "font-serif text-4xl md:text-5xl text-navy" }, "World-Class ", React.createElement('span', { className: "text-gold" }, "Facilities")),
+            React.createElement('p', { className: "text-gray-500 mt-4 max-w-xl mx-auto" }, "Inspiring spaces crafted for 21st-century learning")
+          ),
+          React.createElement('div', { className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8" },
+            facilitiesList.map((fac, i) =>
+              React.createElement('div', { key: i, className: "bg-white rounded-2xl p-6 shadow-md hover-glow-card border border-gray-100 group transform transition-all duration-300 hover:-translate-y-2" },
+                React.createElement('div', { className: "w-16 h-16 bg-gold/10 rounded-2xl flex items-center justify-center text-gold text-3xl mb-5 group-hover:bg-gold group-hover:text-white transition-colors" },
+                  React.createElement('i', { className: fac.icon })
+                ),
+                React.createElement('h3', { className: "text-xl font-bold text-navy" }, fac.name),
+                React.createElement('p', { className: "text-gray-500 text-sm mt-2" }, fac.desc)
+              )
+            )
+          )
+        )
+      ),
+
+      // WHY CHOOSE US
+      React.createElement(ScrollReveal, { className: "container mx-auto px-6 py-28" },
+        React.createElement('div', { className: "text-center mb-14" },
+          React.createElement('h2', { className: "font-serif text-4xl md:text-5xl text-navy" }, "Why ", React.createElement('span', { className: "text-gold" }, "Choose Us?")),
+          React.createElement('p', { className: "text-gray-500 mt-2" }, "The AS Shah difference — rooted in trust, driven by innovation")
+        ),
+        React.createElement('div', { className: "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" },
+          whyUs.map((item, idx) =>
+            React.createElement('div', { key: idx, className: "flex items-start gap-5 bg-white p-7 rounded-2xl shadow-lg border-l-8 border-gold hover:shadow-xl transition-all hover:-translate-y-1" },
+              React.createElement('div', { className: "text-4xl text-gold" }, React.createElement('i', { className: item.icon })),
+              React.createElement('div', null,
+                React.createElement('h3', { className: "text-2xl font-bold text-navy" }, item.title),
+                React.createElement('p', { className: "text-gray-600 mt-1" }, item.desc)
+              )
+            )
+          )
+        )
+      ),
+
+      // GALLERY
+      React.createElement('section', { id: "gallery", className: "bg-navy/5 py-28" },
+        React.createElement('div', { className: "container mx-auto px-6" },
+          React.createElement('h2', { className: "font-serif text-4xl text-center text-navy mb-14" }, "Campus ", React.createElement('span', { className: "text-gold" }, "Moments")),
+          React.createElement('div', { className: "grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-5" },
+            galleryItems.map((img, idx) =>
+              React.createElement('div', { key: idx, className: "overflow-hidden rounded-2xl shadow-xl h-56 transform transition-all duration-300 hover:scale-105" },
+                React.createElement('img', { src: img, className: "w-full h-full object-cover image-zoom", alt: "gallery" })
+              )
+            )
+          )
+        )
+      ),
+
+      // TESTIMONIALS
+      React.createElement(ScrollReveal, { className: "container mx-auto px-6 py-28" },
+        React.createElement('div', { className: "text-center mb-12" },
+          React.createElement('h2', { className: "font-serif text-4xl text-navy" }, "Voices of ", React.createElement('span', { className: "text-gold" }, "Trust")),
+          React.createElement('p', { className: "text-gray-500" }, "What parents & students say about us")
+        ),
+        React.createElement('div', { className: "max-w-4xl mx-auto" }, React.createElement(TestimonialSlider, null))
+      ),
+
+      // CONTACT
+      React.createElement('section', { id: "contact", className: "bg-white py-28 border-t border-gray-200" },
+        React.createElement('div', { className: "container mx-auto px-6 grid md:grid-cols-2 gap-16" },
+          React.createElement('div', null,
+            React.createElement('h3', { className: "font-serif text-4xl text-navy" }, "Begin Your ", React.createElement('span', { className: "text-gold" }, "Journey")),
+            React.createElement('p', { className: "text-gray-600 mt-5 text-lg" }, "Connect with our admissions team for a personal campus tour or inquiries."),
+            React.createElement('div', { className: "mt-10 space-y-6" },
+              React.createElement('div', { className: "flex items-center gap-5 group" },
+                React.createElement('i', { className: "fas fa-phone-alt text-gold text-3xl group-hover:scale-110 transition" }),
+                React.createElement('span', { className: "text-2xl font-semibold text-navy" }, "+91 12345 67890")
+              ),
+              React.createElement('div', { className: "flex items-center gap-5" },
+                React.createElement('i', { className: "fas fa-envelope text-gold text-3xl" }),
+                React.createElement('span', { className: "text-gray-700" }, "admissions@asshahhighschool.edu")
+              ),
+              React.createElement('div', { className: "flex items-center gap-5" },
+                React.createElement('i', { className: "fas fa-map-marker-alt text-gold text-3xl" }),
+                React.createElement('span', null, "Mumbai, Maharashtra, India")
+              ),
+              React.createElement('button', { className: "mt-4 bg-navy text-white px-8 py-4 rounded-full shadow-xl hover:bg-gold hover:text-navy transition-all text-lg font-bold transform hover:scale-105" },
+                React.createElement('i', { className: "fas fa-phone-volume mr-3" }), "Call Now for Inquiry"
+              )
+            )
+          ),
+          React.createElement('div', { className: "bg-gray-50 rounded-3xl p-10 shadow-2xl" },
+            React.createElement('h4', { className: "text-2xl font-bold text-navy mb-6 flex items-center gap-2" },
+              React.createElement('i', { className: "fas fa-paper-plane text-gold" }), " Request Information"
+            ),
+            React.createElement('form', { className: "space-y-5" },
+              React.createElement('input', { type: "text", placeholder: "Student's full name", className: "w-full p-4 rounded-xl border border-gray-200 focus:border-gold focus:ring-1 focus:ring-gold outline-none transition" }),
+              React.createElement('input', { type: "email", placeholder: "Parent email address", className: "w-full p-4 rounded-xl border border-gray-200 focus:border-gold" }),
+              React.createElement('input', { type: "tel", placeholder: "Contact number", className: "w-full p-4 rounded-xl border border-gray-200 focus:border-gold" }),
+              React.createElement('select', { className: "w-full p-4 rounded-xl border border-gray-200 focus:border-gold" },
+                React.createElement('option', null, "Select Grade / Class"),
+                React.createElement('option', null, "Pre-primary"),
+                React.createElement('option', null, "Std I - V"),
+                React.createElement('option', null, "Std VI - X")
+              ),
+              React.createElement('button', { className: "w-full bg-gold text-navy font-extrabold py-4 rounded-xl shadow-md hover:shadow-lg transition-all transform hover:scale-105" }, "Submit Enquiry →")
+            )
+          )
+        )
+      ),
+
+      // FOOTER
+      React.createElement('footer', { className: "bg-navy text-white pt-16 pb-8" },
+        React.createElement('div', { className: "container mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-12" },
+          React.createElement('div', null,
+            React.createElement('i', { className: "fas fa-school text-gold text-3xl mb-4" }),
+            React.createElement('h3', { className: "font-serif text-2xl" }, "A S Shah"),
+            React.createElement('p', { className: "text-gray-300 text-sm mt-3" }, "100 years of shaping bright futures, rooted in values, soaring in innovation.")
+          ),
+          React.createElement('div', null,
+            React.createElement('h4', { className: "font-bold text-gold text-lg mb-4" }, "Quick Links"),
+            React.createElement('ul', { className: "space-y-2 text-sm" },
+              React.createElement('li', null, React.createElement('a', { href: "#", className: "hover:text-gold transition" }, "About Us")),
+              React.createElement('li', null, React.createElement('a', { href: "#", className: "hover:text-gold transition" }, "Admissions")),
+              React.createElement('li', null, React.createElement('a', { href: "#", className: "hover:text-gold transition" }, "Academics")),
+              React.createElement('li', null, React.createElement('a', { href: "#", className: "hover:text-gold transition" }, "Contact"))
+            )
+          ),
+          React.createElement('div', null,
+            React.createElement('h4', { className: "font-bold text-gold text-lg mb-4" }, "Facilities"),
+            React.createElement('ul', { className: "space-y-2 text-sm" },
+              React.createElement('li', null, "Smart Labs & Library"),
+              React.createElement('li', null, "Sports Complex"),
+              React.createElement('li', null, "Health & Wellness"),
+              React.createElement('li', null, "Transportation")
+            )
+          ),
+          React.createElement('div', null,
+            React.createElement('h4', { className: "font-bold text-gold text-lg mb-4" }, "Connect"),
+            React.createElement('div', { className: "flex space-x-5 text-2xl" },
+              React.createElement('i', { className: "fab fa-facebook hover:text-gold cursor-pointer transition" }),
+              React.createElement('i', { className: "fab fa-instagram hover:text-gold cursor-pointer transition" }),
+              React.createElement('i', { className: "fab fa-linkedin hover:text-gold cursor-pointer transition" }),
+              React.createElement('i', { className: "fab fa-youtube hover:text-gold cursor-pointer transition" })
+            ),
+            React.createElement('p', { className: "text-xs text-gray-400 mt-6" }, "\u00A9 2026 The A S Shah New High School. All rights reserved.")
+          )
+        )
+      )
+    );
+  };
+
+  // Render the app
+  const root = createRoot(document.getElementById('root'));
+  root.render(React.createElement(App, null));
+</script>
+</body>
+</html>
